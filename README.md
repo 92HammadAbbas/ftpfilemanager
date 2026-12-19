@@ -6,6 +6,8 @@
 
 A lightweight, self-hosted web file manager for **FTP, FTPS, and SFTP**. Designed to feel responsive on both desktop and phone without needing a heavy desktop client or a frontend build step.
 
+![FTPManager Preview](photo.png)
+
 ---
 
 ## Highlights
