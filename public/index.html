@@ -1,0 +1,3904 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Enterprise FTP & SFTP Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-surface: #0f172a;
+            --bg-elevated: #1e293b;
+            --bg-hover: #273549;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(99, 102, 241, 0.45);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-sub: #64748b;
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.25);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.2);
+            --danger: #ef4444;
+            --danger-glow: rgba(239, 68, 68, 0.2);
+            --warning: #f59e0b;
+            --info: #06b6d4;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-elevated: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --border: rgba(15, 23, 42, 0.1);
+            --border-highlight: rgba(79, 70, 229, 0.5);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-sub: #64748b;
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+            --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+        }
+
+        @media (prefers-color-scheme: light) {
+            [data-theme="auto"] {
+                --bg-base: #f8fafc;
+                --bg-surface: #ffffff;
+                --bg-elevated: #f1f5f9;
+                --bg-hover: #e2e8f0;
+                --border: rgba(15, 23, 42, 0.1);
+                --border-highlight: rgba(79, 70, 229, 0.5);
+                --text-main: #0f172a;
+                --text-muted: #475569;
+                --text-sub: #64748b;
+                --primary: #4f46e5;
+                --primary-light: #6366f1;
+                --primary-glow: rgba(99, 102, 241, 0.15);
+                --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+                --shadow-float: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: var(--bg-base);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.08) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        [data-theme="light"] body {
+            background-image:
+                radial-gradient(at 10% 10%, rgba(79, 70, 229, 0.04) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(16, 185, 129, 0.03) 0px, transparent 50%);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-sub);
+        }
+
+        .app-shell {
+            max-width: 1480px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .glass-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-subtle);
+            backdrop-filter: blur(12px);
+            transition: var(--transition);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.87rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+            color: #ffffff;
+            user-select: none;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -2px rgba(0, 0, 0, 0.28);
+            filter: brightness(1.06);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            filter: brightness(0.95);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 0.8rem;
+        }
+
+        .btn-xs {
+            padding: 4px 8px;
+            font-size: 0.76rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            box-shadow: 0 4px 14px var(--primary-glow);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, var(--success));
+            box-shadow: 0 4px 14px var(--success-glow);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, var(--danger));
+            box-shadow: 0 4px 14px var(--danger-glow);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #d97706, var(--warning));
+            color: #fff;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #0891b2, var(--info));
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-muted);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+            box-shadow: none;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+        }
+
+        /* Inputs */
+        input[type="text"],
+        input[type="password"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 13px;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-size: 0.93rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        textarea {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            resize: vertical;
+            min-height: 92px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .password-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-input-wrap input {
+            padding-right: 44px;
+        }
+
+        .pw-toggle-btn {
+            position: absolute;
+            right: 6px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .pw-toggle-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .field-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            margin-bottom: 14px;
+            gap: 12px;
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .app-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 14px var(--primary-glow);
+            flex-shrink: 0;
+        }
+
+        .app-title-group {
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .app-title-group h1 {
+            font-size: 1.03rem;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .session-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+            flex-wrap: wrap;
+        }
+
+        .session-badge {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .session-badge::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 5px var(--success);
+        }
+
+        .session-badge.warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .session-badge.warning::before {
+            background: var(--warning);
+            box-shadow: 0 0 5px var(--warning);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* Breadcrumbs + Bookmarks */
+        .nav-row {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumbs-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow-x: auto;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            scrollbar-width: none;
+        }
+
+        .btn-bookmark-star {
+            min-height: 40px;
+            width: 44px;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .btn-bookmark-star:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-highlight);
+        }
+
+        .btn-bookmark-star.active {
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.45);
+            background: rgba(251, 191, 36, 0.12);
+        }
+
+        .bookmarks-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            padding: 2px 0;
+        }
+
+        .bookmarks-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .bookmark-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.77rem;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .bookmark-chip:hover {
+            color: var(--text-main);
+            border-color: var(--primary-light);
+            background: var(--bg-elevated);
+        }
+
+        .bookmark-chip-remove {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.72rem;
+            line-height: 1;
+        }
+
+        .bookmark-chip-remove:hover {
+            color: var(--danger);
+        }
+
+        /* Filter Chips + View Mode Bar */
+        .view-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chips {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            max-width: 100%;
+            padding: 2px 0;
+        }
+
+        .filter-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-family: inherit;
+        }
+
+        .filter-chip:hover {
+            color: var(--text-main);
+            border-color: var(--text-sub);
+        }
+
+        .filter-chip.active {
+            background: rgba(99, 102, 241, 0.16);
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .view-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .view-toggle-group {
+            display: inline-flex;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .view-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .view-toggle-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Responsive Grid View */
+        .file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 10px;
+            padding: 12px;
+        }
+
+        .file-grid-card {
+            position: relative;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 0;
+        }
+
+        .file-grid-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+        }
+
+        .file-grid-card.selected {
+            border-color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .file-grid-card.drag-target,
+        .file-row.drag-target td {
+            background: rgba(16, 185, 129, 0.16) !important;
+            outline: 2px dashed var(--success);
+            outline-offset: -2px;
+        }
+
+        .grid-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid-card-preview {
+            height: 88px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.3rem;
+            overflow: hidden;
+        }
+
+        .grid-card-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .grid-card-name {
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .grid-card-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .grid-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+        }
+
+        /* Batch Rename Preview */
+        .batch-preview-list {
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+        }
+
+        .batch-preview-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 8px;
+            align-items: center;
+            padding: 6px 8px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+        }
+
+        .batch-preview-old {
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .batch-preview-new {
+            color: var(--success);
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .batch-preview-new.unchanged {
+            color: var(--text-sub);
+            font-weight: 400;
+        }
+
+        /* Media viewer controls */
+        .media-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .media-toolbar-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .media-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .media-stage img.zoomed {
+            max-width: none;
+            max-height: none;
+            cursor: zoom-out;
+        }
+
+        .media-stage img {
+            cursor: zoom-in;
+        }
+
+        .breadcrumbs-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .crumb-pill {
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .crumb-pill:hover {
+            color: var(--text-main);
+            background: var(--bg-hover);
+            border-color: var(--border);
+        }
+
+        .crumb-pill.active {
+            color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.15);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .crumb-sep {
+            color: var(--text-sub);
+            font-size: 0.8rem;
+        }
+
+        /* Search results banner */
+        .search-results-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            color: var(--text-main);
+            flex-wrap: wrap;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .search-box input {
+            padding: 9px 28px 9px 33px;
+            font-size: 0.87rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-sub);
+            pointer-events: none;
+            font-size: 0.84rem;
+        }
+
+        .search-box .search-clear {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 2px 6px;
+            display: none;
+        }
+
+        .upload-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .drop-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border: 2px dashed rgba(99, 102, 241, 0.4);
+            border-radius: var(--radius-sm);
+            background: rgba(99, 102, 241, 0.04);
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+            user-select: none;
+            height: 39px;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--primary-light);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .drop-zone-text-desktop {
+            display: inline;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--primary-light);
+        }
+
+        .drop-zone-text-mobile {
+            display: none;
+        }
+
+        .conflict-select {
+            width: auto !important;
+            min-width: 108px;
+            padding: 8px 10px !important;
+            font-size: 0.8rem !important;
+            background: var(--bg-elevated) !important;
+            height: 39px;
+            cursor: pointer;
+        }
+
+        /* Bulk Bar */
+        .bulk-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 16px;
+            background: linear-gradient(135deg, #1e1b4b, #1e293b);
+            border: 1px solid var(--primary-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .bulk-count {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bulk-actions-row {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        /* File Table */
+        .table-container {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            table-layout: fixed;
+        }
+
+        .file-table th {
+            background: var(--bg-surface);
+            font-size: 0.73rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+            user-select: none;
+            padding: 11px 12px;
+        }
+
+        .sortable-th {
+            cursor: pointer;
+            transition: color 0.15s;
+        }
+
+        .sortable-th:hover {
+            color: var(--text-main);
+        }
+
+        .sort-indicator {
+            margin-left: 4px;
+            font-size: 0.7rem;
+            color: var(--primary-light);
+        }
+
+        .col-check {
+            width: 42px;
+            text-align: center;
+            padding: 11px 8px;
+        }
+
+        .col-name {
+            width: auto;
+            padding: 11px 12px;
+        }
+
+        .col-size {
+            width: 100px;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        .col-modified {
+            width: 148px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.77rem;
+            color: var(--text-muted);
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        .col-perms {
+            width: 78px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding: 11px 8px;
+            white-space: nowrap;
+        }
+
+        .col-actions {
+            width: 264px;
+            padding: 11px 10px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .perm-pill {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .perm-pill:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .file-table td {
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 0.89rem;
+            transition: background 0.15s;
+        }
+
+        .file-row:hover td {
+            background: rgba(255, 255, 255, 0.028);
+        }
+
+        [data-theme="light"] .file-row:hover td {
+            background: rgba(79, 70, 229, 0.04);
+        }
+
+        .file-row.selected td {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            cursor: pointer;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .file-icon {
+            font-size: 1.3rem;
+            line-height: 1;
+            width: 24px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-details {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .item-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-weight: 600;
+            font-size: 0.91rem;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .item-info:hover .item-name {
+            color: var(--primary-light);
+        }
+
+        .item-parent-hint {
+            font-size: 0.72rem;
+            color: var(--info);
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge-type {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+
+        .badge-key {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-warn {
+            background: rgba(245, 158, 11, 0.14);
+            color: var(--warning);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .item-sub-meta {
+            display: none;
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .desktop-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            flex-wrap: nowrap;
+        }
+
+        .action-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 29px;
+            height: 29px;
+            padding: 0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .action-btn:hover {
+            color: var(--text-main);
+            background: var(--bg-hover);
+            border-color: var(--text-sub);
+            transform: translateY(-1px);
+        }
+
+        .action-btn.del-action:hover {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .mobile-actions {
+            display: none;
+        }
+
+        .kebab-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        /* Status footer under table */
+        .explorer-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Custom checkbox */
+        input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 17px;
+            height: 17px;
+            border: 1.5px solid rgba(100, 116, 139, 0.55);
+            border-radius: 4px;
+            background: var(--bg-base);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        input[type="checkbox"]:checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: #fff;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        /* Mobile Bottom Action Sheet */
+        .mobile-sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 16, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 999999;
+            display: flex;
+            align-items: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .mobile-sheet-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        .mobile-sheet-content {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-bottom: none;
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 14px 18px max(24px, env(safe-area-inset-bottom)) 18px;
+            box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
+            transform: translateY(100%);
+            transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mobile-sheet-overlay.active .mobile-sheet-content {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 44px;
+            height: 5px;
+            background: var(--border);
+            border-radius: 3px;
+            margin: 0 auto 14px auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .sheet-icon {
+            font-size: 1.7rem;
+            flex-shrink: 0;
+        }
+
+        .sheet-title-group {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .sheet-filename {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--text-main);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sheet-filemeta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .sheet-close-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .sheet-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sheet-action-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-main);
+            font-size: 0.94rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .sheet-action-item:active {
+            background: var(--bg-hover);
+            color: var(--primary-light);
+        }
+
+        .sheet-action-item.del-item {
+            color: #f87171;
+        }
+
+        .sheet-action-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Multi-Tab Code Editor */
+        #editor-view {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .editor-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            padding: 4px 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            scrollbar-width: thin;
+        }
+
+        .editor-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            white-space: nowrap;
+            max-width: 220px;
+            transition: var(--transition);
+        }
+
+        .editor-tab:hover {
+            color: var(--text-main);
+            background: var(--bg-hover);
+        }
+
+        .editor-tab.active {
+            background: rgba(99, 102, 241, 0.16);
+            border-color: var(--border-highlight);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .editor-tab-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .editor-tab-dirty {
+            color: var(--warning);
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
+        .editor-tab-close {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            padding: 0 2px;
+            font-size: 0.8rem;
+            border-radius: 3px;
+        }
+
+        .editor-tab-close:hover {
+            background: rgba(239, 68, 68, 0.18);
+            color: var(--danger);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            min-height: 48px;
+            gap: 10px;
+        }
+
+        .editor-title-group {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .editor-filename {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dirty-dot {
+            color: var(--warning);
+            font-size: 1.15rem;
+            line-height: 1;
+        }
+
+        .ace_mobile-menu,
+        .ace_mobile-button,
+        .ace_context-menu,
+        div[class*="ace_mobile"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .editor-btn-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .editor-toolbar-desktop {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .editor-toolbar-mobile {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .editor-tools-wrapper {
+            position: relative;
+        }
+
+        .editor-tools-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-float);
+            min-width: 180px;
+            z-index: 1000;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .editor-tool-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .editor-tool-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        .editor-tool-item:hover {
+            background: var(--bg-hover);
+            color: var(--primary-light);
+        }
+
+        .editor-quick-strip {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .quick-strip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .quick-strip-spacer {
+            flex: 1;
+            min-width: 6px;
+        }
+
+        .quick-strip-meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .editor-fab-save {
+            display: none;
+            position: fixed;
+            right: 20px;
+            bottom: 24px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            font-size: 1.35rem;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
+            cursor: pointer;
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #editor {
+            width: 100%;
+            height: 70vh;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-subtle);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+
+        .editor-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        /* Floating Clipboard Bar */
+        .clipboard-bar {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-surface);
+            border: 1px solid var(--primary-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-float), 0 0 25px var(--primary-glow);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 998;
+            max-width: calc(100vw - 28px);
+            backdrop-filter: blur(14px);
+            animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .clipboard-main {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .clipboard-icon-box {
+            font-size: 1.2rem;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .clipboard-info-text {
+            min-width: 0;
+        }
+
+        .clipboard-title-line {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .clipboard-action-tag {
+            font-size: 0.66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .clipboard-action-tag.tag-copy {
+            background: rgba(16, 185, 129, 0.18);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .clipboard-action-tag.tag-move {
+            background: rgba(245, 158, 11, 0.18);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .clipboard-items-label {
+            font-size: 0.87rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 210px;
+        }
+
+        .clipboard-subtext {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            max-width: 240px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .clipboard-mobile-close {
+            display: none;
+        }
+
+        .clipboard-buttons {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .btn-clipboard-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 13px;
+            font-size: 0.83rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-clipboard-paste {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+        }
+
+        .btn-clipboard-browse {
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            color: #fff;
+        }
+
+        .btn-clipboard-cancel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        /* Folder Picker */
+        .folder-picker-crumbs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .folder-picker-body {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-base);
+            max-height: 270px;
+            min-height: 170px;
+            overflow-y: auto;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .folder-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .folder-picker-item:hover {
+            background: var(--bg-elevated);
+            color: var(--primary-light);
+        }
+
+        .folder-picker-item-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .folder-picker-target-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 8px 12px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-highlight);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-float);
+            min-width: 196px;
+            z-index: 10000;
+            padding: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            backdrop-filter: blur(14px);
+            animation: ctxFadeIn 0.12s ease-out;
+        }
+
+        .cm-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .cm-item:hover {
+            background: var(--bg-hover);
+            color: var(--primary-light);
+        }
+
+        .cm-item.del-item {
+            color: #f87171;
+        }
+
+        .cm-item.del-item:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .cm-separator {
+            height: 1px;
+            background: var(--border);
+            margin: 4px 0;
+        }
+
+        /* Theme Dropdown */
+        .theme-dropdown-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .theme-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-float);
+            min-width: 150px;
+            z-index: 1000;
+            padding: 4px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .theme-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            font-size: 0.87rem;
+            font-weight: 500;
+            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+
+        .theme-menu-item:hover {
+            background: var(--bg-hover);
+            color: var(--primary-light);
+        }
+
+        .editor-active-hide {
+            display: none !important;
+        }
+
+        /* Media Viewer */
+        .media-viewer-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .media-stage {
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 55vh;
+        }
+
+        .media-stage img,
+        .media-stage video {
+            max-width: 100%;
+            max-height: 72vh;
+            border-radius: 8px;
+        }
+
+        /* Auth & Vault Cards */
+        .auth-card {
+            max-width: 540px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 30px 26px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-float);
+            animation: fadeIn 0.28s ease-out;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .auth-header .auth-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            margin-bottom: 10px;
+            box-shadow: 0 6px 20px var(--primary-glow);
+        }
+
+        .auth-header h2 {
+            margin: 0;
+            font-size: 1.38rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .auth-header p {
+            margin: 6px 0 0 0;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+        }
+
+        .profiles-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .profiles-title-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .profiles-title-group h2 {
+            margin: 0;
+            font-size: 1.32rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .profiles-title-group p {
+            margin: 4px 0 0 0;
+            color: var(--text-muted);
+            font-size: 0.83rem;
+        }
+
+        .profiles-header-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .server-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 13px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .server-item:hover {
+            border-color: var(--border-highlight);
+            box-shadow: 0 4px 18px -2px rgba(99, 102, 241, 0.16);
+        }
+
+        .server-meta {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .server-title-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            margin-bottom: 3px;
+            flex-wrap: wrap;
+        }
+
+        .server-host-text {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .server-sub-text {
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .server-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            align-items: center;
+        }
+
+        .btn-connect {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .vault-footer-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .login-form-body {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-row-dual {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-col-port {
+            width: 112px;
+            flex-shrink: 0;
+        }
+
+        .form-col-user {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .form-actions-group {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .form-actions-group button {
+            flex: 1;
+            min-width: 110px;
+        }
+
+        .advanced-section {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            padding: 10px 12px;
+        }
+
+        .advanced-section summary {
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .advanced-section-body {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 0.84rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .pinned-key-box {
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            word-break: break-all;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pw-strength-bar {
+            height: 4px;
+            width: 100%;
+            background: var(--bg-elevated);
+            border-radius: 2px;
+            margin-top: 6px;
+            overflow: hidden;
+        }
+
+        .pw-strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 16, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            backdrop-filter: blur(8px);
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            padding: 22px;
+            box-shadow: var(--shadow-float);
+            transform: scale(0.96);
+            transition: transform 0.2s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-body {
+            margin-bottom: 18px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        /* chmod Grid */
+        .chmod-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 0.87rem;
+        }
+
+        .chmod-grid th,
+        .chmod-grid td {
+            padding: 9px 10px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chmod-grid th:first-child,
+        .chmod-grid td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Properties table */
+        .props-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .props-row {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 8px 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .props-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .props-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--text-main);
+            word-break: break-all;
+        }
+
+        /* Toast */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            max-width: 370px;
+            width: calc(100% - 40px);
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            padding: 12px 15px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-float);
+            color: var(--text-main);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.87rem;
+            animation: toastIn 0.25s ease-out;
+            transition: opacity 0.25s, transform 0.25s;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .toast-icon {
+            font-size: 1.05rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .toast-content {
+            flex: 1;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.05rem;
+            padding: 0;
+        }
+
+        /* Task Panel */
+        #task-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 350px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-float);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.25s ease;
+        }
+
+        .task-panel-header {
+            background: var(--bg-elevated);
+            padding: 9px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.84rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .task-panel-body {
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .task-entry {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.81rem;
+        }
+
+        .task-entry:last-child {
+            border-bottom: none;
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .task-cancel-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--danger);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            padding: 1px 6px;
+            cursor: pointer;
+        }
+
+        .task-progress-bar {
+            width: 100%;
+            height: 5px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .task-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            width: 0%;
+            transition: width 0.15s ease-out;
+        }
+
+        .task-meta-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.73rem;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .spinner-large {
+            width: 38px;
+            height: 38px;
+            border-width: 3px;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        @keyframes ctxFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .inline-spacer {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+        }
+
+        .shortcut-hint {
+            font-size: 0.72rem;
+            color: var(--text-sub);
+        }
+
+        .fingerprint-box {
+            padding: 9px 11px;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            word-break: break-all;
+            margin: 6px 0;
+        }
+
+        .fingerprint-box.mismatch {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #f87171;
+        }
+
+        /* Responsive Mobile & Tablet */
+        @media (max-width: 1024px) {
+            .file-table th.col-perms,
+            .file-table td.col-perms {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .file-table th.col-modified,
+            .file-table td.col-modified {
+                display: none !important;
+            }
+
+            .file-table th.col-actions,
+            .file-table td.col-actions {
+                width: 256px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px 8px max(18px, env(safe-area-inset-bottom)) 8px;
+            }
+
+            .app-header {
+                padding: 12px 13px;
+                margin-bottom: 10px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .header-actions {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+                align-items: center;
+            }
+
+            .header-actions .btn-mobile-flex {
+                flex: 1;
+                min-width: 0;
+                padding: 8px 6px;
+                font-size: 0.8rem;
+                height: 38px;
+            }
+
+            .header-actions .btn-mobile-compact {
+                width: 38px;
+                height: 38px;
+                padding: 0;
+                flex: 0 0 38px;
+            }
+
+            .header-actions .btn-mobile-compact .btn-label-text {
+                display: none;
+            }
+
+            .nav-row {
+                gap: 6px;
+                margin-bottom: 8px;
+            }
+
+            .breadcrumbs-bar {
+                padding: 7px 10px;
+            }
+
+            .btn-bookmark-star {
+                width: 40px;
+                height: 40px;
+            }
+
+            .toolbar {
+                padding: 10px;
+                gap: 8px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar-group {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+                width: 100%;
+            }
+
+            .toolbar-group .btn {
+                padding: 9px 4px;
+                font-size: 0.79rem;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .search-wrap {
+                min-width: 0;
+                width: 100%;
+            }
+
+            #btn-deep-search {
+                flex-shrink: 0;
+                height: 39px;
+            }
+
+            /* Clean 2-row upload bar on mobile */
+            .upload-controls {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 7px;
+                min-width: 0;
+                width: 100%;
+            }
+
+            .drop-zone {
+                grid-column: 1 / -1;
+                min-width: 0;
+                width: 100%;
+                height: 42px;
+                padding: 8px 12px;
+                white-space: nowrap;
+            }
+
+            .drop-zone-text-desktop {
+                display: none;
+            }
+
+            .drop-zone-text-mobile {
+                display: inline;
+                font-size: 0.86rem;
+                font-weight: 600;
+                color: var(--primary-light);
+            }
+
+            #btn-upload-folder {
+                width: 100%;
+                height: 40px !important;
+            }
+
+            .conflict-select {
+                width: 100% !important;
+                min-width: 0;
+                height: 40px;
+            }
+
+            .view-filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 7px;
+            }
+
+            .view-controls {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .bulk-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .bulk-actions-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .bulk-actions-row .btn {
+                width: 100%;
+                font-size: 0.79rem;
+                padding: 8px 6px;
+            }
+
+            #btn-bulk-clear {
+                grid-column: 1 / -1;
+            }
+
+            /* Mobile File Table (high-specificity selectors prevent cascade overrides) */
+            .table-container .file-table,
+            .table-container .file-table thead,
+            .table-container .file-table tbody {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .table-container .file-table thead {
+                border-bottom: 1px solid var(--border);
+            }
+
+            .table-container .file-table thead tr,
+            .table-container .file-table tbody tr.file-row {
+                display: flex !important;
+                align-items: center !important;
+                padding: 11px 10px !important;
+                gap: 9px !important;
+                width: 100% !important;
+            }
+
+            .table-container .file-table tbody tr:not(.file-row),
+            .table-container .file-table tbody tr:not(.file-row) td {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            .table-container .file-table thead th {
+                border: none !important;
+                padding: 0 !important;
+            }
+
+            .table-container .file-table tbody tr.file-row {
+                border-bottom: 1px solid var(--border);
+            }
+
+            .table-container .file-table tbody tr.file-row:last-child {
+                border-bottom: none;
+            }
+
+            .table-container .file-table tbody tr.file-row td {
+                border: none !important;
+                padding: 0 !important;
+                background: transparent !important;
+            }
+
+            .table-container .file-table thead th.col-check,
+            .table-container .file-table tbody tr.file-row td.col-check {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 28px !important;
+                flex: 0 0 28px !important;
+            }
+
+            .table-container .file-table thead th.col-name,
+            .table-container .file-table tbody tr.file-row td.col-name {
+                display: block !important;
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                width: auto !important;
+                overflow: hidden !important;
+            }
+
+            .table-container .file-table thead th.col-size,
+            .table-container .file-table thead th.col-modified,
+            .table-container .file-table thead th.col-perms,
+            .table-container .file-table tbody tr.file-row td.col-size,
+            .table-container .file-table tbody tr.file-row td.col-modified,
+            .table-container .file-table tbody tr.file-row td.col-perms {
+                display: none !important;
+            }
+
+            .table-container .file-table thead th.col-actions,
+            .table-container .file-table tbody tr.file-row td.col-actions {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                width: 44px !important;
+                flex: 0 0 44px !important;
+                text-align: right !important;
+            }
+
+            .table-container .file-table thead th.col-actions {
+                font-size: 0.68rem !important;
+            }
+
+            .desktop-actions {
+                display: none !important;
+            }
+
+            .mobile-actions {
+                display: flex !important;
+            }
+
+            .kebab-btn {
+                width: 36px;
+                height: 36px;
+            }
+
+            .item-name {
+                display: block;
+                flex: 1;
+                min-width: 0;
+                font-size: 0.91rem;
+            }
+
+            .item-sub-meta {
+                display: block !important;
+                font-size: 0.72rem;
+                color: var(--text-muted);
+                font-family: 'JetBrains Mono', monospace;
+                margin-top: 3px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .file-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                padding: 8px;
+            }
+
+            .grid-card-preview {
+                height: 76px;
+                font-size: 2rem;
+            }
+
+            #task-panel {
+                width: calc(100% - 16px) !important;
+                left: 8px !important;
+                right: 8px !important;
+                bottom: max(10px, env(safe-area-inset-bottom)) !important;
+            }
+
+            #editor {
+                height: calc(100dvh - 215px) !important;
+            }
+
+            .editor-quick-strip {
+                display: flex !important;
+            }
+
+            .editor-toolbar-desktop {
+                display: none !important;
+            }
+
+            .editor-toolbar-mobile {
+                display: flex !important;
+            }
+
+            .editor-fab-save {
+                display: flex !important;
+            }
+
+            .shortcut-hint {
+                display: none;
+            }
+
+            .clipboard-bar {
+                left: 10px !important;
+                right: 10px !important;
+                bottom: 12px !important;
+                transform: none !important;
+                width: auto !important;
+                max-width: none !important;
+                padding: 12px 14px !important;
+                flex-direction: column !important;
+                gap: 10px !important;
+                z-index: 9999 !important;
+            }
+
+            .clipboard-main {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .clipboard-mobile-close {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: var(--bg-elevated);
+                border: 1px solid var(--border);
+                color: var(--text-muted);
+                cursor: pointer;
+                flex-shrink: 0;
+            }
+
+            .clipboard-buttons {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .btn-clipboard-cancel.desktop-only-inline {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .auth-card {
+                margin: 12px auto !important;
+                padding: 20px 16px !important;
+            }
+
+            .server-item {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .server-actions {
+                width: 100%;
+                display: flex;
+                gap: 7px;
+            }
+
+            .server-actions .btn-connect {
+                flex: 1;
+                height: 40px;
+            }
+
+            .server-actions .btn-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .form-row-dual {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .form-col-port {
+                width: 100%;
+            }
+
+            .modal-actions {
+                flex-direction: column;
+            }
+
+            .modal-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- Auth Theme Bar -->
+        <div id="auth-theme-bar" class="inline-spacer">
+            <div class="theme-dropdown-container">
+                <button type="button" class="btn btn-secondary btn-icon" id="auth-theme-btn"
+                    title="Theme (Dark / Light / Auto)">
+                    <span id="auth-theme-icon">🌓</span>
+                </button>
+                <div class="theme-menu hidden" id="auth-theme-menu">
+                    <div class="theme-menu-item" data-theme-choice="dark">🌙 Dark</div>
+                    <div class="theme-menu-item" data-theme-choice="light">☀️ Light</div>
+                    <div class="theme-menu-item" data-theme-choice="auto">💻 System Auto</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. AUTH & VAULT VIEWS -->
+
+        <!-- A. Master Password Unlock -->
+        <div id="vault-auth-view" class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">🔐</div>
+                <h2 id="vault-title">Unlock Vault</h2>
+                <p id="vault-subtitle">Enter Master Password to decrypt your saved servers.</p>
+            </div>
+            <div style="margin-bottom: 18px;">
+                <div class="password-input-wrap">
+                    <input type="password" id="master-password" placeholder="Master Password"
+                        autocomplete="current-password">
+                    <button type="button" class="pw-toggle-btn" data-toggle-password="master-password"
+                        title="Show/hide password">👁️</button>
+                </div>
+            </div>
+            <button type="button" class="btn btn-success" id="vault-unlock-btn" style="width: 100%; padding: 13px;">
+                🔓 Unlock Vault
+            </button>
+        </div>
+
+        <!-- B. Saved Profiles List -->
+        <div id="profiles-view" class="auth-card hidden" style="max-width: 600px;">
+            <div class="profiles-header">
+                <div class="profiles-title-group">
+                    <h2>📡 Saved Servers</h2>
+                    <p>Connect, edit credentials, or manage encrypted profiles</p>
+                </div>
+                <div class="profiles-header-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-open-change-pw"
+                        title="Change Master Password">
+                        🔑 Master Key
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-lock-vault-profiles"
+                        title="Lock Vault">
+                        🔒 Lock
+                    </button>
+                </div>
+            </div>
+            <div id="profile-list" style="margin-bottom: 18px;"></div>
+            <button type="button" class="btn btn-primary" id="btn-add-server"
+                style="width: 100%; padding: 12px; font-weight: 700;">
+                ➕ Add New Server
+            </button>
+            <div class="vault-footer-bar">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-export-vault">📤 Export Vault Backup</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-import-vault">📥 Import Vault Backup</button>
+            </div>
+        </div>
+
+        <!-- C. Add / Edit Server Form -->
+        <div id="login-view" class="auth-card hidden" style="max-width: 560px;">
+            <div class="auth-header">
+                <div class="auth-icon" id="login-view-icon">🌐</div>
+                <h2 id="login-view-title">Add Remote Server</h2>
+                <p id="login-view-subtitle">FTP, FTPS or SFTP connection credentials</p>
+            </div>
+            <div class="login-form-body">
+                <div>
+                    <label class="form-label" for="profile-label">Connection Name / Label (Optional)</label>
+                    <input type="text" id="profile-label" placeholder="e.g. Production VPS, Client Site">
+                </div>
+                <div>
+                    <label class="form-label" for="login-mode">Protocol</label>
+                    <select id="login-mode">
+                        <option value="ftp-auto">FTP / FTPS (Auto Negotiation)</option>
+                        <option value="ftps">FTPS (Explicit TLS Required)</option>
+                        <option value="ftp-plain">FTP (Plain Unencrypted)</option>
+                        <option value="sftp">SFTP (SSH File Transfer Protocol)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="host">Host or IP Address</label>
+                    <input type="text" id="host" placeholder="e.g. ftp.example.com or 192.168.1.100">
+                </div>
+                <div class="form-row-dual">
+                    <div class="form-col-port">
+                        <label class="form-label" for="port">Port</label>
+                        <input type="number" id="port" min="1" max="65535" placeholder="21">
+                    </div>
+                    <div class="form-col-user">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" placeholder="Username" autocomplete="off">
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label" for="password">Password</label>
+                    <div class="password-input-wrap">
+                        <input type="password" id="password" placeholder="Password" autocomplete="new-password">
+                        <button type="button" class="pw-toggle-btn" data-toggle-password="password"
+                            title="Show/hide password">👁️</button>
+                    </div>
+                    <span class="field-hint hidden" id="pw-edit-hint">Leave blank to keep the currently saved
+                        password.</span>
+                </div>
+                <div>
+                    <label class="form-label" for="default-dir">Default Remote Directory (Optional)</label>
+                    <input type="text" id="default-dir" placeholder="e.g. public_html or var/www/html">
+                </div>
+
+                <details class="advanced-section" id="login-advanced-details">
+                    <summary>🛡️ Security & Advanced Options</summary>
+                    <div class="advanced-section-body">
+                        <div id="ftp-tls-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="allow-insecure-tls">
+                                <span>Allow self-signed certificate / legacy TLS (FTP/FTPS)</span>
+                            </label>
+                            <span class="field-hint">Off by default (TLS 1.2+ strict verification). Enable only for
+                                trusted servers with self-signed certs.</span>
+                        </div>
+
+                        <div id="sftp-key-group" class="hidden">
+                            <label class="form-label" for="ssh-private-key">SSH Private Key (PEM, Optional)</label>
+                            <textarea id="ssh-private-key"
+                                placeholder="-----BEGIN OPENSSH PRIVATE KEY-----&#10;..."></textarea>
+                            <span class="field-hint hidden" id="key-edit-hint">Leave blank to keep the saved SSH private
+                                key.</span>
+                            <label class="checkbox-label hidden" id="clear-key-wrap" style="margin-top: 6px;">
+                                <input type="checkbox" id="clear-ssh-key">
+                                <span>Remove saved SSH private key (use password instead)</span>
+                            </label>
+
+                            <div style="margin-top: 10px;">
+                                <label class="form-label" for="ssh-passphrase">Key Passphrase (Optional)</label>
+                                <div class="password-input-wrap">
+                                    <input type="password" id="ssh-passphrase"
+                                        placeholder="Passphrase (if key is encrypted)" autocomplete="new-password">
+                                    <button type="button" class="pw-toggle-btn" data-toggle-password="ssh-passphrase"
+                                        title="Show/hide passphrase">👁️</button>
+                                </div>
+                            </div>
+
+                            <div class="pinned-key-box hidden" id="pinned-hostkey-box" style="margin-top: 10px;">
+                                <div><strong>Pinned SSH Host Key:</strong></div>
+                                <div id="pinned-hostkey-value"></div>
+                                <button type="button" class="btn btn-secondary btn-xs" id="btn-reset-hostkey"
+                                    style="align-self: flex-start;">Reset Pinned Host Key</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+            <div class="form-actions-group">
+                <button type="button" class="btn btn-secondary" id="login-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-success hidden" id="save-only-btn">💾 Save Changes</button>
+                <button type="button" class="btn btn-primary" id="login-btn">Save & Connect</button>
+            </div>
+        </div>
+
+        <!-- 2. DASHBOARD VIEW -->
+        <div id="dashboard-view" class="hidden">
+            <div class="glass-card app-header" id="app-main-header">
+                <div class="app-brand">
+                    <div class="app-logo">⚡</div>
+                    <div class="app-title-group">
+                        <h1 id="remote-host-title">FTPManager Pro</h1>
+                        <div class="session-meta-row">
+                            <span class="session-badge" id="session-badge-indicator">Active • 15:00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button type="button" class="btn btn-secondary btn-mobile-flex" id="btn-refresh-dir" title="Refresh directory">🔄 <span>Refresh</span></button>
+                    <button type="button" class="btn btn-secondary btn-mobile-compact" id="btn-lock-vault-dash"
+                        title="Disconnect & Lock Vault">🔒 <span class="btn-label-text">Lock</span></button>
+                    <button type="button" class="btn btn-danger btn-mobile-flex" id="btn-logout"
+                        title="Disconnect and return to login">🚪 <span>Disconnect</span></button>
+                    <div class="theme-dropdown-container">
+                        <button type="button" class="btn btn-secondary btn-icon" id="theme-btn"
+                            title="Theme (Dark / Light / Auto)" style="width: 38px; height: 38px;">
+                            <span id="theme-btn-icon">🌓</span>
+                        </button>
+                        <div class="theme-menu hidden" id="theme-menu">
+                            <div class="theme-menu-item" data-theme-choice="dark">🌙 Dark</div>
+                            <div class="theme-menu-item" data-theme-choice="light">☀️ Light</div>
+                            <div class="theme-menu-item" data-theme-choice="auto">💻 System Auto</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Explorer View -->
+            <div id="explorer-view">
+                <div class="nav-row">
+                    <div class="breadcrumbs-bar" id="breadcrumbs-container"></div>
+                    <button type="button" class="btn-bookmark-star" id="btn-toggle-bookmark" title="Pin/Unpin current folder bookmark">☆</button>
+                </div>
+                <div class="bookmarks-bar hidden" id="bookmarks-bar"></div>
+
+                <div class="search-results-banner hidden" id="search-results-banner">
+                    <span id="search-results-summary">Showing recursive search results</span>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-exit-search">✕ Exit Search</button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-secondary" id="btn-back-up">⬆️ Back</button>
+                        <button type="button" class="btn btn-primary" id="btn-new-file">📄 New File</button>
+                        <button type="button" class="btn btn-primary" id="btn-new-folder">📁 New Folder</button>
+                    </div>
+
+                    <div class="search-wrap">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="filter-input" placeholder="Filter folder or press Deep...">
+                            <button type="button" class="search-clear" id="filter-clear" title="Clear filter">✕</button>
+                        </div>
+                        <button type="button" class="btn btn-info btn-sm" id="btn-deep-search"
+                            title="Search recursively in subfolders">🔎 Deep</button>
+                    </div>
+
+                    <div class="upload-controls">
+                        <div class="drop-zone" id="drop-zone" title="Drag & drop files here or click to upload">
+                            <span>☁️</span>
+                            <span class="drop-zone-text-desktop">Drop files or click to upload</span>
+                            <span class="drop-zone-text-mobile">Tap to Upload</span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-upload-folder"
+                            title="Upload entire folder" style="height: 39px;">📁 Folder</button>
+                        <select id="conflict-mode" class="conflict-select"
+                            title="Action when a destination file already exists">
+                            <option value="overwrite">Overwrite</option>
+                            <option value="rename">Keep Both</option>
+                            <option value="skip">Skip Exists</option>
+                        </select>
+                    </div>
+                    <input type="file" id="file-input" multiple class="hidden">
+                    <input type="file" id="folder-input" webkitdirectory multiple class="hidden">
+                </div>
+
+                <!-- File-Type Filter Chips & View Toggle -->
+                <div class="view-filter-bar">
+                    <div class="filter-chips" id="type-filter-chips">
+                        <button type="button" class="filter-chip active" data-type-filter="all">All</button>
+                        <button type="button" class="filter-chip" data-type-filter="folder">📁 Folders</button>
+                        <button type="button" class="filter-chip" data-type-filter="text">💻 Code / Text</button>
+                        <button type="button" class="filter-chip" data-type-filter="media">🖼️ Media</button>
+                        <button type="button" class="filter-chip" data-type-filter="archive">🗜️ Archives</button>
+                    </div>
+                    <div class="view-controls">
+                        <button type="button" class="btn btn-secondary btn-xs" id="btn-toggle-hidden" title="Show or hide dotfiles (.env, .htaccess, etc.)">👁️ .* Hidden: On</button>
+                        <div class="view-toggle-group">
+                            <button type="button" class="view-toggle-btn active" id="btn-view-list" title="List view">☰ List</button>
+                            <button type="button" class="view-toggle-btn" id="btn-view-grid" title="Grid view with image thumbnails">⊞ Grid</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bulk-bar" id="bulk-bar">
+                    <div class="bulk-count">
+                        <span>☑️</span>
+                        <span id="bulk-count-text">0 items selected</span>
+                    </div>
+                    <div class="bulk-actions-row">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-bulk-download">⬇️ Download
+                            Zip</button>
+                        <button type="button" class="btn btn-info btn-sm" id="btn-bulk-zip">🗜️ Zip on Server</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-bulk-rename">🔤 Batch Rename</button>
+                        <button type="button" class="btn btn-success btn-sm" id="btn-bulk-copy">📋 Copy</button>
+                        <button type="button" class="btn btn-warning btn-sm" id="btn-bulk-move">✂️ Cut</button>
+                        <button type="button" class="btn btn-danger btn-sm" id="btn-bulk-delete">🗑️ Delete</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-bulk-clear">✕ Clear Selection</button>
+                    </div>
+                </div>
+
+                <div id="clipboard-bar" class="clipboard-bar hidden">
+                    <div class="clipboard-main">
+                        <div class="clipboard-icon-box" id="clipboard-icon-indicator">📋</div>
+                        <div class="clipboard-info-text">
+                            <div class="clipboard-title-line">
+                                <span class="clipboard-action-tag tag-copy" id="clipboard-action-badge">Copy</span>
+                                <strong id="clipboard-count-text" class="clipboard-items-label">1 item</strong>
+                            </div>
+                            <div class="clipboard-subtext">Destination: <span id="clipboard-dest-text">/</span></div>
+                        </div>
+                        <button type="button" class="clipboard-mobile-close" id="btn-clipboard-close-mobile"
+                            aria-label="Cancel">✕</button>
+                    </div>
+                    <div class="clipboard-buttons">
+                        <button type="button" class="btn-clipboard-action btn-clipboard-paste"
+                            id="btn-clipboard-paste">📥 Paste Here</button>
+                        <button type="button" class="btn-clipboard-action btn-clipboard-browse"
+                            id="btn-clipboard-browse">📂 Choose Folder...</button>
+                        <button type="button" class="btn-clipboard-action btn-clipboard-cancel desktop-only-inline"
+                            id="btn-clipboard-cancel">✕ Cancel</button>
+                    </div>
+                </div>
+
+                <div class="table-container" id="list-view-container">
+                    <table class="file-table">
+                        <thead>
+                            <tr>
+                                <th class="col-check">
+                                    <input type="checkbox" id="select-all-cb" title="Select all">
+                                </th>
+                                <th class="col-name sortable-th" data-sort="name">Name <span class="sort-indicator"
+                                        id="sort-ind-name">▲</span></th>
+                                <th class="col-size sortable-th" data-sort="size">Size <span class="sort-indicator"
+                                        id="sort-ind-size"></span></th>
+                                <th class="col-modified sortable-th" data-sort="modified">Modified <span
+                                        class="sort-indicator" id="sort-ind-modified"></span></th>
+                                <th class="col-perms">Perms</th>
+                                <th class="col-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="file-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-container hidden" id="grid-view-container">
+                    <div class="file-grid" id="file-grid-body"></div>
+                </div>
+
+                <div class="explorer-status-bar">
+                    <span id="explorer-count-status">0 items</span>
+                    <span class="shortcut-hint">Shortcuts: / Search • F2 Rename • Del Delete • Ctrl+C/X/V • Alt+↑
+                        Parent</span>
+                </div>
+            </div>
+
+            <!-- Multi-Tab Code Editor View -->
+            <div id="editor-view" class="hidden">
+                <div class="editor-tabs-bar" id="editor-tabs-bar"></div>
+                <div class="editor-header">
+                    <div class="editor-title-group">
+                        <button type="button" class="btn btn-secondary btn-icon" id="btn-editor-back"
+                            title="Back to explorer" style="width: 32px; height: 32px;">←</button>
+                        <span>✏️</span>
+                        <span id="editor-filename" class="editor-filename">filename.js</span>
+                        <span id="editor-dirty-indicator" class="dirty-dot hidden" title="Unsaved changes">●</span>
+                    </div>
+                    <div class="editor-toolbar-desktop">
+                        <div class="editor-btn-group">
+                            <button type="button" class="btn btn-secondary btn-icon btn-editor-undo"
+                                data-editor-action="undo" title="Undo (Ctrl+Z)" disabled>↩️</button>
+                            <button type="button" class="btn btn-secondary btn-icon btn-editor-redo"
+                                data-editor-action="redo" title="Redo (Ctrl+Y)" disabled>↪️</button>
+                        </div>
+                        <div class="editor-btn-group">
+                            <button type="button" class="btn btn-secondary btn-icon" data-editor-action="font-down"
+                                title="Decrease font size">A-</button>
+                            <button type="button" class="btn btn-secondary btn-icon" data-editor-action="font-up"
+                                title="Increase font size">A+</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="tabsize-toggle-btn"
+                                data-editor-action="tabsize" title="Toggle Tab Size (2 / 4)">Tab: 4</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="wrap-toggle-btn"
+                                data-editor-action="wrap">Wrap: Off</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-editor-action="goto"
+                                title="Go to Line (Ctrl+G)"># Line</button>
+                            <button type="button" class="btn btn-info btn-sm" data-editor-action="find"
+                                title="Find & Replace (Ctrl+F)">🔍 Find</button>
+                            <button type="button" class="btn btn-secondary btn-icon" data-editor-action="copy-all"
+                                title="Copy all content">📋</button>
+                            <button type="button" class="btn btn-secondary btn-icon" data-editor-action="download"
+                                title="Download file">⬇️</button>
+                        </div>
+                        <div class="editor-btn-group">
+                            <button type="button" class="btn btn-success btn-sm" data-editor-action="save"
+                                title="Save (Ctrl+S)">💾 Save</button>
+                            <button type="button" class="btn btn-primary btn-sm" data-editor-action="save-exit">🚪 Save
+                                & Exit</button>
+                            <button type="button" class="btn btn-secondary btn-sm" data-editor-action="close-all">❌
+                                Explorer</button>
+                        </div>
+                    </div>
+                    <div class="editor-toolbar-mobile">
+                        <button type="button" class="btn btn-secondary btn-icon btn-editor-undo"
+                            data-editor-action="undo" style="width: 32px; height: 32px;" disabled>↩️</button>
+                        <button type="button" class="btn btn-secondary btn-icon btn-editor-redo"
+                            data-editor-action="redo" style="width: 32px; height: 32px;" disabled>↪️</button>
+                        <button type="button" class="btn btn-success btn-sm" data-editor-action="save">💾 Save</button>
+                        <div class="editor-tools-wrapper">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-editor-tools">⚙️</button>
+                            <div class="editor-tools-dropdown hidden" id="editor-tools-menu">
+                                <div class="editor-tool-row">
+                                    <span>Font</span>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="button" class="btn btn-secondary btn-xs"
+                                            data-editor-action="font-down">A-</button>
+                                        <button type="button" class="btn btn-secondary btn-xs"
+                                            data-editor-action="font-up">A+</button>
+                                    </div>
+                                </div>
+                                <div class="editor-tool-item" data-editor-action="wrap" id="m-wrap-status">Wrap: Off
+                                </div>
+                                <div class="editor-tool-item" data-editor-action="tabsize" id="m-tabsize-status">Tab Size: 4
+                                </div>
+                                <div class="editor-tool-item" data-editor-action="goto"># Go to Line</div>
+                                <div class="editor-tool-item" data-editor-action="find">🔍 Find & Replace</div>
+                                <div class="editor-tool-item" data-editor-action="copy-all">📋 Copy All Code</div>
+                                <div class="editor-tool-item" data-editor-action="download">⬇️ Download File</div>
+                                <div class="editor-tool-item" data-editor-action="save-exit"
+                                    style="color: var(--primary-light);">🚪 Save & Exit</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-icon" data-editor-action="close-all"
+                            style="width: 32px; height: 32px;">✕</button>
+                    </div>
+                </div>
+                <div class="editor-quick-strip" id="editor-quick-strip">
+                    <button type="button" class="quick-strip-btn btn-editor-undo" data-editor-action="undo" disabled>↩️
+                        Undo</button>
+                    <button type="button" class="quick-strip-btn btn-editor-redo" data-editor-action="redo" disabled>↪️
+                        Redo</button>
+                    <button type="button" class="quick-strip-btn" data-editor-action="tab">⇥ Tab</button>
+                    <button type="button" class="quick-strip-btn" data-editor-action="goto"># Line</button>
+                    <button type="button" class="quick-strip-btn" data-editor-action="find">🔍 Find</button>
+                    <button type="button" class="quick-strip-btn" data-editor-action="copy-all">📋 Copy</button>
+                    <button type="button" class="quick-strip-btn" data-editor-action="select-all">All</button>
+                    <div class="quick-strip-spacer"></div>
+                    <span class="quick-strip-meta" id="quick-strip-pos">Ln 1, Col 1</span>
+                </div>
+                <div id="editor"></div>
+                <div class="editor-status-bar">
+                    <span id="editor-mode-badge">Mode: Text</span>
+                    <span id="editor-cursor-pos">Ln 1, Col 1</span>
+                    <span id="editor-file-size">-</span>
+                </div>
+                <button type="button" id="editor-floating-save" class="editor-fab-save" data-editor-action="save"
+                    title="Quick Save">💾</button>
+            </div>
+
+            <!-- Media Viewer -->
+            <div id="media-view" class="hidden">
+                <div class="media-viewer-container">
+                    <div class="glass-card media-toolbar">
+                        <div class="media-toolbar-title">
+                            <span>👁️</span>
+                            <span id="media-title"
+                                style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Preview</span>
+                            <span class="badge-type" id="media-counter"></span>
+                        </div>
+                        <div class="media-toolbar-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-media-prev" title="Previous media">← Prev</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-media-next" title="Next media">Next →</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-media-download" title="Download">⬇️</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-close-media">✕ Close</button>
+                        </div>
+                    </div>
+                    <div class="media-stage" id="media-stage"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MODALS & OVERLAYS -->
+
+    <!-- Mobile Bottom Action Sheet -->
+    <div id="mobile-action-sheet" class="mobile-sheet-overlay">
+        <div class="mobile-sheet-content">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <span class="sheet-icon" id="sheet-file-icon">📄</span>
+                <div class="sheet-title-group">
+                    <div class="sheet-filename" id="sheet-file-name">filename.txt</div>
+                    <div class="sheet-filemeta" id="sheet-file-meta">14.2 KB</div>
+                </div>
+                <button type="button" class="sheet-close-btn" id="btn-close-sheet">✕</button>
+            </div>
+            <div class="sheet-actions" id="sheet-actions-list"></div>
+        </div>
+    </div>
+
+    <!-- Desktop Context Menu -->
+    <div id="context-menu" class="context-menu hidden"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="modal-confirm" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="confirm-modal-title">⚠️ Confirmation</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-modal-message"
+                    style="margin: 0; color: var(--text-muted); font-size: 0.94rem; line-height: 1.5;"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="modal-rename" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🔄 Rename Item</h3>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" for="rename-input">New Name</label>
+                <input type="text" id="rename-input" placeholder="Enter new name">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-rename">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Rename Modal -->
+    <div id="modal-batch-rename" class="modal-overlay">
+        <div class="modal-card" style="max-width: 540px;">
+            <div class="modal-header">
+                <h3>🔤 Batch Rename</h3>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="form-row-dual">
+                    <div style="flex: 1;">
+                        <label class="form-label" for="batch-find">Find Text</label>
+                        <input type="text" id="batch-find" placeholder="e.g. draft">
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="form-label" for="batch-replace">Replace With</label>
+                        <input type="text" id="batch-replace" placeholder="e.g. final">
+                    </div>
+                </div>
+                <div class="form-row-dual">
+                    <div style="flex: 1;">
+                        <label class="form-label" for="batch-prefix">Prefix</label>
+                        <input type="text" id="batch-prefix" placeholder="e.g. 2026_">
+                    </div>
+                    <div style="flex: 1;">
+                        <label class="form-label" for="batch-suffix">Suffix (before ext)</label>
+                        <input type="text" id="batch-suffix" placeholder="e.g. _v2">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-label">Live Preview</div>
+                    <div class="batch-preview-list" id="batch-preview-list"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-batch-rename">Apply Batch Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create File / Folder Modal -->
+    <div id="modal-create" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="create-modal-title">📄 Create New</h3>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" id="create-modal-label" for="create-input">Name</label>
+                <input type="text" id="create-input" placeholder="e.g. index.html">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-create">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permissions (chmod) Modal -->
+    <div id="modal-chmod" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🔐 Edit Permissions (chmod)</h3>
+            </div>
+            <div class="modal-body">
+                <div id="chmod-target-label" class="field-hint"
+                    style="margin-bottom: 10px; font-family: 'JetBrains Mono', monospace;"></div>
+                <label class="form-label" for="chmod-octal-input">Octal Value</label>
+                <input type="text" id="chmod-octal-input" maxlength="4" placeholder="644"
+                    style="font-family: 'JetBrains Mono', monospace;">
+                <table class="chmod-grid">
+                    <thead>
+                        <tr>
+                            <th>Scope</th>
+                            <th>Read (4)</th>
+                            <th>Write (2)</th>
+                            <th>Execute (1)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Owner</td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="owner" data-bit="4"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="owner" data-bit="2"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="owner" data-bit="1"></td>
+                        </tr>
+                        <tr>
+                            <td>Group</td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="group" data-bit="4"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="group" data-bit="2"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="group" data-bit="1"></td>
+                        </tr>
+                        <tr>
+                            <td>Public</td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="public" data-bit="4"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="public" data-bit="2"></td>
+                            <td><input type="checkbox" class="chmod-cb" data-scope="public" data-bit="1"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <label class="checkbox-label hidden" id="chmod-recursive-wrap">
+                    <input type="checkbox" id="chmod-recursive">
+                    <span>Apply recursively to contents inside this folder</span>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-chmod">Apply Permissions</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Properties / Details Modal -->
+    <div id="modal-properties" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="props-modal-title">ℹ️ Properties</h3>
+            </div>
+            <div class="modal-body">
+                <div class="props-list" id="props-list-body"></div>
+            </div>
+            <div class="modal-actions" id="props-modal-actions">
+                <button type="button" class="btn btn-secondary" id="btn-copy-prop-path">📋 Copy Path</button>
+                <button type="button" class="btn btn-primary" data-close-modals>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Folder Picker Modal -->
+    <div id="modal-folder-picker" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📂 Choose Destination Folder</h3>
+            </div>
+            <div class="modal-body">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+                    <span style="font-size: 0.84rem; color: var(--primary-light); font-weight: 600;">
+                        Action: <span id="picker-action-label">Paste</span> (<span id="picker-items-count">0
+                            items</span>)
+                    </span>
+                    <button type="button" class="btn btn-secondary btn-xs" id="btn-picker-mkdir">➕ New Folder</button>
+                </div>
+                <div class="folder-picker-crumbs" id="picker-crumbs"></div>
+                <div class="folder-picker-body" id="folder-picker-list"></div>
+                <div class="folder-picker-target-banner">
+                    <span>Target Folder:</span>
+                    <span id="picker-selected-path" style="color: var(--text-main); font-weight: 700;">/</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-success" id="picker-paste-btn">📥 Paste in This Folder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zip Archive Modal -->
+    <div id="modal-zip" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🗜️ Create Zip Archive</h3>
+            </div>
+            <div class="modal-body">
+                <div id="zip-modal-subtitle" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Compressing items into current directory</div>
+                <label class="form-label" for="zip-name-input">Archive Name</label>
+                <input type="text" id="zip-name-input" placeholder="archive.zip">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-info" id="btn-submit-zip">Create Archive</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Master Password Modal -->
+    <div id="modal-change-password" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>🔑 Update Master Key</h3>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+                <div>
+                    <label class="form-label" for="current-master-pw">Current Master Password</label>
+                    <input type="password" id="current-master-pw" placeholder="Current Password">
+                </div>
+                <div>
+                    <label class="form-label" for="new-master-pw">New Master Password</label>
+                    <input type="password" id="new-master-pw" placeholder="New Password (min 8 chars recommended)">
+                    <div class="pw-strength-bar">
+                        <div class="pw-strength-fill" id="pw-strength-fill"></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label" for="confirm-master-pw">Confirm New Password</label>
+                    <input type="password" id="confirm-master-pw" placeholder="Confirm New Password">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-change-pw">Save Key</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Vault Modal -->
+    <div id="modal-import-vault" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>📥 Import Encrypted Vault Backup</h3>
+            </div>
+            <div class="modal-body">
+                <p style="margin-top: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                    Select a vault backup file (<code>.json</code>) exported from FTPManager. You will be asked to enter
+                    its Master Password after importing.
+                </p>
+                <input type="file" id="import-vault-file" accept=".json,application/json">
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-submit-import-vault">Import Backup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Host Key Mismatch Warning Modal -->
+    <div id="modal-hostkey-mismatch" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>⚠️ SSH Host Key Changed!</h3>
+            </div>
+            <div class="modal-body">
+                <p style="margin-top: 0; font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+                    The SSH server fingerprint does not match the pinned key saved in your vault. Only continue if you
+                    know the server was reinstalled or its keys were rotated.
+                </p>
+                <div class="form-label">Previously Pinned Key</div>
+                <div class="fingerprint-box" id="hk-expected"></div>
+                <div class="form-label">New Key Presented by Server</div>
+                <div class="fingerprint-box mismatch" id="hk-received"></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" data-close-modals>Cancel Connection</button>
+                <button type="button" class="btn btn-danger" id="btn-trust-new-hostkey">Trust New Key & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Binary / Archive File Interceptor -->
+    <div id="modal-binary-file" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="binary-modal-title">📦 Binary / Non-Text File</h3>
+            </div>
+            <div class="modal-body">
+                <p id="binary-modal-text"
+                    style="color: var(--text-muted); margin: 0; line-height: 1.5; font-size: 0.94rem;"></p>
+            </div>
+            <div class="modal-actions" id="binary-modal-actions"></div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="modal-loading" class="modal-overlay" style="z-index: 100001;">
+        <div style="text-align: center; color: #ffffff;">
+            <div class="spinner spinner-large" style="margin: 0 auto 14px auto;"></div>
+            <h3 id="loading-text" style="margin: 0; font-size: 1.1rem; font-weight: 600;">Processing...</h3>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Background Task Panel -->
+    <div id="task-panel">
+        <div class="task-panel-header">
+            <span>⚡ Active Operations</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="btn-ghost btn-xs" id="btn-clear-tasks">Clear</button>
+                <button type="button" class="btn-ghost btn-xs" id="btn-hide-tasks">✕</button>
+            </div>
+        </div>
+        <div class="task-panel-body" id="task-panel-body"></div>
+    </div>
+
+    <script src="/app.js" defer></script>
+</body>
+
+</html>
